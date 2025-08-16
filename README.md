@@ -1,52 +1,59 @@
 # DeepFakesON-Phys Implementation
 
-This repository provides a Linux-compatible implementation of the DeepFakesON-Phys detection system based on the research paper "DeepFakesON-Phys: DeepFakes Detection based on Heart Rate Estimation". The system detects deepfake videos by analyzing subtle physiological signals (specifically, heart rate patterns) present in real videos but absent in deepfakes.
+This repository provides a Linux-compatible implementation of the DeepFakesON-Phys detection system based on the research paper *"DeepFakesON-Phys: DeepFakes Detection based on Heart Rate Estimation"*. The system detects deepfake videos by analyzing subtle physiological signals (specifically, heart rate patterns) present in real videos but absent in deepfakes.
 
 ## Installation
 
 ### Prerequisites
-- Python 3.7+
-- NVIDIA GPU (recommended)
-- CUDA 11.2+ and cuDNN 8.1+
+
+* Python 3.7+
+* NVIDIA GPU (recommended)
+* CUDA 11.2+ and cuDNN 8.1+
 
 ### Setup
+
 ```bash
-# Create virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install dependencies
-pip install mtcnn opencv-python tensorflow numpy
-
 # Clone repository
 git clone https://github.com/yourusername/DeepFakesON-Phys.git
 cd DeepFakesON-Phys
+
+# Create and activate virtual environment
+uv venv
+source .venv/bin/activate
+
+# Install dependencies
+uv add mtcnn opencv-python tensorflow numpy
 ```
 
 ## Usage
 
 ### Basic Command
+
 ```bash
-python main.py <path_to_video>
+uv run main.py <path_to_video>
 ```
 
 ### Example
+
 ```bash
 # Analyze real video
-python main.py data/Celeb-real/video.mp4
+uv run main.py data/Celeb-real/video.mp4
 
 # Analyze fake video
-python main.py data/Celeb-fake/video.mp4
+uv run main.py data/Celeb-fake/video.mp4
 ```
 
 ### Output
+
 The script provides:
-- Per-frame detection scores
-- Final video score
-- Classification (REAL/FAKE)
-- Detailed statistics
+
+* Per-frame detection scores
+* Final video score
+* Classification (REAL/FAKE)
+* Detailed statistics
 
 Example output:
+
 ```
 Processing video: real_video.mp4
 Processed 420 frames
@@ -76,39 +83,47 @@ DeepFakesON-Phys/
 ## Key Features
 
 1. **Physiological Signal Analysis**: Detects subtle heart rate patterns using rPPG
-2. **Two-Stream Architecture**: 
-   - Motion stream: Analyzes temporal changes
-   - Appearance stream: Provides spatial context
+2. **Two-Stream Architecture**:
+
+   * Motion stream: Analyzes temporal changes
+   * Appearance stream: Provides spatial context
 3. **Robust Face Detection**: Uses MTCNN for accurate face localization
 4. **Temporal Normalization**: Per-pixel normalization across frames
 5. **Quartile-Based Scoring**: Reliable video-level classification
 
 ## Interpretation of Results
 
-- **Video Score**: Confidence measure (0.0 to 1.0)
-- **Classification Threshold**:
-  - Score > 0.7: **REAL** (high confidence)
-  - Score 0.4-0.7: **Likely REAL** (medium confidence)
-  - Score < 0.4: **FAKE** (high confidence)
+* **Video Score**: Confidence measure (0.0 to 1.0)
+* **Classification Threshold**:
+
+  * Score > 0.7: **REAL** (high confidence)
+  * Score 0.4–0.7: **Likely REAL** (medium confidence)
+  * Score < 0.4: **FAKE** (high confidence)
 
 ## Troubleshooting
 
 ### Common Issues
+
 1. **No faces detected**:
-   - Ensure video has clear frontal faces
-   - Increase `ROI_PADDING` in config.py
-   - Try different lighting conditions
+
+   * Ensure video has clear frontal faces
+   * Increase `ROI_PADDING` in config.py
+   * Try different lighting conditions
 
 2. **Low frame count**:
-   - Videos need at least 100 frames (3-4 seconds)
-   - Check `MIN_FRAMES` in config.py
+
+   * Videos need at least 100 frames (3–4 seconds)
+   * Check `MIN_FRAMES` in config.py
 
 3. **Performance issues**:
-   - Reduce batch size in config.py
-   - Use lower resolution videos
+
+   * Reduce batch size in config.py
+   * Use lower resolution videos
 
 ### Model Compatibility
+
 If you encounter shape errors:
+
 ```python
 # In predictor.py
 print(model.summary())
